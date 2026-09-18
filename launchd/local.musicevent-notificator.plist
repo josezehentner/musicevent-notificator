@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>local.musicevent-notificator</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>__UV_PATH__</string>
+        <string>run</string>
+        <string>python</string>
+        <string>-m</string>
+        <string>musicevent_notificator.main</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>__REPO_DIR__</string>
+
+    <!-- Runs once a day at 09:00. Only fires if the machine is on and
+         awake at that time - launchd does not catch up missed runs, which
+         is the intended behavior here. Edit Hour/Minute and re-run
+         scripts/install_launchd.sh to change the time. -->
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>9</integer>
+        <key>Minute</key>
+        <integer>0</integer>
+    </dict>
+
+    <key>StandardOutPath</key>
+    <string>__REPO_DIR__/data/launchd.stdout.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>__REPO_DIR__/data/launchd.stderr.log</string>
+</dict>
+</plist>
