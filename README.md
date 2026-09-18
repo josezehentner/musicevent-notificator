@@ -1,9 +1,13 @@
 # Music Event Notificator
 
-A single-operator tool that scans Resident Advisor for upcoming events in
-Vienna, Munich, Salzburg, Prague, Graz and Budapest, matches them against a
-watchlist of artists/genres/locations, and notifies you on Telegram. You
-manage the watchlist by chatting with the bot.
+A single-operator tool that scans Resident Advisor for upcoming events,
+matches them against a watchlist of artists/genres/locations, and notifies
+you on Telegram. You manage the watchlist by chatting with the bot — no
+config files to edit.
+
+By default it tracks Vienna, Munich, Salzburg, Prague, Graz and Budapest,
+but the tracked cities are just configuration (`musicevent_notificator/settings.py`)
+and can be changed to any area Resident Advisor covers.
 
 Runs as a single script, once a day, via macOS `launchd` — not a server,
 not an always-on process. See `CLAUDE.md` for the product background,
@@ -12,6 +16,19 @@ architecture decisions, and RA API research.
 Each instance is meant for one operator: one bot token, one Telegram chat,
 one watchlist. Running it for multiple people means running separate
 instances.
+
+## Requirements
+
+- **macOS** — the included scheduling setup uses `launchd`. The
+  application code itself isn't macOS-specific, so it could run on
+  another OS with a different scheduler (e.g. cron) swapped in instead.
+- **Python 3.12+**
+- **[uv](https://docs.astral.sh/uv/)** — used to install dependencies and
+  run the project; see its site for installation instructions.
+- **A Telegram bot and account** — see [Setup](#setup) below.
+- Python dependencies (installed automatically by `uv sync`): `httpx`,
+  `pydantic`, `pydantic-settings`, `python-telegram-bot`. Full list in
+  `pyproject.toml`.
 
 ## Known limitations
 
@@ -51,7 +68,8 @@ instances.
 
 2. Create a Telegram bot: message [@BotFather](https://t.me/BotFather) on
    Telegram, send `/newbot`, follow the prompts, and copy the token it
-   gives you.
+   gives you. See Telegram's own [Bots documentation](https://core.telegram.org/bots)
+   for more background on how bots and tokens work if anything is unclear.
 
 3. Copy `.env.example` to `.env` and paste the token in:
    ```
