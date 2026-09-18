@@ -1,0 +1,67 @@
+{
+  "data": {
+    "eventListings": {
+      "data": [
+        {
+          "id": "12391918",
+          "listingDate": "2026-09-16T00:00:00.000",
+          "event": {
+            "id": "2391918",
+            "date": "2026-09-16T00:00:00.000",
+            "startTime": "2026-09-16T19:00:00.000",
+            "endTime": "2026-09-16T23:00:00.000",
+            "title": "Summer series at ZOKU",
+            "contentUrl": "/events/2391918",
+            "attending": 0,
+            "venue": { "id": "266084", "name": "Zoku Hotel Vienna", "contentUrl": "/clubs/266084" },
+            "artists": [{ "id": "133848", "name": "Fede Frostl" }],
+            "genres": [{ "id": "1", "name": "Progressive House" }],
+            "area": { "id": "450", "name": "Vienna" }
+          }
+        },
+        {
+          "id": "12534293",
+          "listingDate": "2026-09-17T00:00:00.000",
+          "event": {
+            "id": "2534293",
+            "date": "2026-09-17T00:00:00.000",
+            "startTime": "2026-09-17T23:00:00.000",
+            "endTime": "2026-09-18T06:00:00.000",
+            "title": "Donnerstag Nacht",
+            "contentUrl": "/events/2534293",
+            "attending": 0,
+            "venue": { "id": "8140", "name": "SASS Music Club", "contentUrl": "/clubs/8140" },
+            "artists": [{ "id": "137806", "name": "Kormos" }],
+            "genres": [],
+            "area": { "id": "450", "name": "Vienna" }
+          }
+        },
+        {
+          "id": "12525581",
+          "listingDate": "2026-09-18T00:00:00.000",
+          "event": {
+            "id": "2525581",
+            "date": "2026-09-18T00:00:00.000",
+            "startTime": "2026-09-18T22:00:00.000",
+            "endTime": "2026-09-19T05:00:00.000",
+            "title": "KRACHKLUB",
+            "contentUrl": "/events/2525581",
+            "attending": 17,
+            "venue": { "id": "28094", "name": "Celeste", "contentUrl": "/clubs/28094" },
+            "artists": [
+              { "id": "177313", "name": "ZEQ (1)" },
+              { "id": "173466", "name": "WO.IZZY" },
+              { "id": "174647", "name": "COBRA" }
+            ],
+            "genres": [
+              { "id": "2", "name": "Trance" },
+              { "id": "5", "name": "Techno" }
+            ],
+            "area": { "id": "450", "name": "Vienna" }
+          }
+        }
+      ],
+      "totalResults": 52
+    }
+  }
+}
