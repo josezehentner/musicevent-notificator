@@ -69,9 +69,14 @@ async def _process_commands(
 
 def _fetch_events_by_area(
     cities: list[City], event_source: EventSource, days_ahead: int
-) -> dict[int, list[Event]]:
-    """Fetches once per distinct area_id (Salzburg/Graz share one)."""
+) -> tuple[dict[int, list[Event]], set[int]]:
+    """Fetches once per distinct area_id (Salzburg/Graz share one). Returns
+    the events plus the set of area_ids whose fetch raised, so callers can
+    tell "genuinely nothing new" apart from "couldn't reach RA" - both look
+    like an empty events_by_area entry otherwise.
+    """
     events_by_area: dict[int, list[Event]] = {}
+    failed_area_ids: set[int] = set()
     for city in cities:
         if city.area_id in events_by_area:
             continue
@@ -82,7 +87,8 @@ def _fetch_events_by_area(
         except Exception:
             logger.exception("failed to fetch events for area_id=%s", city.area_id)
             events_by_area[city.area_id] = []
-    return events_by_area
+            failed_area_ids.add(city.area_id)
+    return events_by_area, failed_area_ids
 
 
 def _iter_events(
@@ -187,7 +193,9 @@ async def run(
     state = state_store.load()
 
     try:
-        events_by_area = _fetch_events_by_area(CITIES, event_source, settings.lookahead_days)
+        events_by_area, failed_area_ids = _fetch_events_by_area(
+            CITIES, event_source, settings.lookahead_days
+        )
 
         outgoing, newly_added_rules = await _process_commands(state, messenger)
 
@@ -211,6 +219,21 @@ async def run(
             if state.authorized_chat_id is not None:
                 outgoing.append((state.authorized_chat_id, _format_notification(event, city)))
                 state.notified_events[event.id] = event.date
+
+        if state.authorized_chat_id is not None:
+            attempted_area_ids = {city.area_id for city in CITIES}
+            if failed_area_ids >= attempted_area_ids:
+                outgoing.append(
+                    (
+                        state.authorized_chat_id,
+                        "Couldn't reach Resident Advisor for any tracked city this run - "
+                        "skipped the scan. I'll try again next time.",
+                    )
+                )
+            elif not new_matches and state.watchlist:
+                outgoing.append(
+                    (state.authorized_chat_id, "No new events matching your watchlist today.")
+                )
 
         await _send_all(messenger, outgoing)
         state_store.save(state)

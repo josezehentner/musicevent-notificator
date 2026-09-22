@@ -107,10 +107,12 @@ async def test_watch_command_with_no_matches_gets_a_no_matches_reply():
     assert state_store.saved.notified_events == {}
 
 
-async def test_rerun_does_not_repeat_the_no_matches_reply():
+async def test_rerun_does_not_repeat_the_per_rule_no_matches_reply():
     # The rule already exists from a previous run (no /watch this time), and
     # still has no matches - a plain rerun (manual, or the daily launchd
-    # tick) must not re-announce "no matches yet" every time.
+    # tick) must not re-announce the per-rule "no matches yet" reply every
+    # time (that's only shown right after a rule is added). It should still
+    # get the general "no new events" summary for the run.
     state = State(
         authorized_chat_id=111,
         watchlist=[WatchRule(type="artist", value="Amelie Lens")],
@@ -126,7 +128,9 @@ async def test_rerun_does_not_repeat_the_no_matches_reply():
         state_store,
     )
 
-    assert messenger.sent == []
+    texts = [text for _, text in messenger.sent]
+    assert not any("No upcoming events found" in t for t in texts)
+    assert texts == ["No new events matching your watchlist today."]
 
 
 async def test_watch_artist_gets_ra_profile_confirmation_when_found():
@@ -260,7 +264,62 @@ async def test_already_notified_event_is_not_resent():
         state_store,
     )
 
+    texts = [text for _, text in messenger.sent]
+    assert not any("Rave Night" in t for t in texts)
+    assert texts == ["No new events matching your watchlist today."]
+
+
+async def test_empty_watchlist_does_not_get_a_no_new_events_summary():
+    # Bot is claimed but nothing is being watched yet - "no new events"
+    # would be noise, not information, so it's suppressed until there's
+    # actually something to compare against.
+    state = State(authorized_chat_id=111)
+    messenger = FakeMessenger()
+    state_store = FakeStateStore(state)
+
+    await main.run(
+        make_settings(),
+        FakeEventSource({VIENNA_AREA_ID: []}),
+        FakeWatchLookup(),
+        messenger,
+        state_store,
+    )
+
     assert messenger.sent == []
+
+
+async def test_unclaimed_bot_does_not_get_a_no_new_events_summary():
+    state = State(watchlist=[WatchRule(type="artist", value="Amelie Lens")])
+    messenger = FakeMessenger()
+    state_store = FakeStateStore(state)
+
+    await main.run(
+        make_settings(),
+        FakeEventSource({VIENNA_AREA_ID: []}),
+        FakeWatchLookup(),
+        messenger,
+        state_store,
+    )
+
+    assert messenger.sent == []
+
+
+async def test_all_areas_unreachable_sends_degraded_notice_not_a_false_all_clear():
+    # Every area_id fetch failed (e.g. RA/network unreachable) - the run
+    # must not claim "no new events", since it never actually got to look.
+    state = State(
+        authorized_chat_id=111,
+        watchlist=[WatchRule(type="artist", value="Amelie Lens")],
+    )
+    all_area_ids = {450, 151, 451, 449, 159}
+    event_source = FakeEventSource({}, raise_for=all_area_ids)
+    messenger = FakeMessenger()
+    state_store = FakeStateStore(state)
+
+    await main.run(make_settings(), event_source, FakeWatchLookup(), messenger, state_store)
+
+    texts = [text for _, text in messenger.sent]
+    assert texts == ["Couldn't reach Resident Advisor for any tracked city this run - skipped the scan. I'll try again next time."]
 
 
 async def test_one_area_failure_does_not_block_other_cities():
