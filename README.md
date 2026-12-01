@@ -107,6 +107,13 @@ instances.
    `launchd/local.musicevent-notificator.plist` (the `StartCalendarInterval`
    block) and re-run the install script.
 
+   Scheduled-run logs go to `~/Library/Logs/musicevent-notificator/`, not
+   into the repo: macOS blocks launchd from opening log files inside
+   protected folders such as `~/Desktop`, which makes the job exit with
+   code 78 before it starts. If the job stops running silently, check
+   `launchctl print gui/$(id -u)/local.musicevent-notificator` for the last
+   exit code.
+
    To uninstall: `launchctl unload ~/Library/LaunchAgents/local.musicevent-notificator.plist`.
 
 ## Bot commands

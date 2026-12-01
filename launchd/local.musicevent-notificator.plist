@@ -30,9 +30,9 @@
     </dict>
 
     <key>StandardOutPath</key>
-    <string>__REPO_DIR__/data/launchd.stdout.log</string>
+    <string>__LOG_DIR__/launchd.stdout.log</string>
 
     <key>StandardErrorPath</key>
-    <string>__REPO_DIR__/data/launchd.stderr.log</string>
+    <string>__LOG_DIR__/launchd.stderr.log</string>
 </dict>
 </plist>
